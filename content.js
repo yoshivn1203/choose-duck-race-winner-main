@@ -25,7 +25,7 @@ function updatePageIndicator(enabled) {
   }
 }
 
-updafunction activateOverride(winners) {
+function activateOverride(winners) {
   // Store the array of winners as JSON string
   localStorage.setItem('tms-winners', JSON.stringify(winners));
   localStorage.setItem('tms-enabled', 'true');
