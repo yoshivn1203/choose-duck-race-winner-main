@@ -1,31 +1,49 @@
 document.addEventListener('DOMContentLoaded', function () {
-  const textInput = document.getElementById('text-input');
-  const submitButton = document.getElementById('submit');
+  const toggleSwitch = document.getElementById('toggle-switch');
+  const switchLabel = document.getElementById('switch-label');
 
-  const savedValue = localStorage.getItem('textInputValue');
-  let winner = 'nguyennk';
-  textInput.value = savedValue ?? '';
+  // Fixed array of winners to check in order
+  const winners = ['khai nguyen', 'hoang quan', 'phuoc sang']; // Add your list of winners here
 
-  textInput.focus();
-  textInput.select();
+  // Default to off
+  toggleSwitch.checked = false;
+  switchLabel.textContent = 'Off';
 
-  const saveValue = () => {
-    winner = textInput.value;
-    console.log(winner);
-    localStorage.setItem('textInputValue', textInput.value);
-  };
-  textInput.addEventListener('input', saveValue);
+  // Check current state and update switch
+  chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
+    chrome.tabs.sendMessage(tabs[0].id, { action: 'getStatus' }, (response) => {
+      if (response && response.enabled) {
+        toggleSwitch.checked = true;
+        switchLabel.textContent = 'On';
+      } else {
+        toggleSwitch.checked = false;
+        switchLabel.textContent = 'Off';
+      }
+    });
+  });
 
-  submitButton.addEventListener('click', function () {
-    saveValue();
+  // Handle switch toggle
+  toggleSwitch.addEventListener('change', function () {
     chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
-      chrome.tabs.sendMessage(
-        tabs[0].id,
-        { action: 'overrideWinner', winner: winner },
-        (response) => {
-          window.close();
-        }
-      );
+      if (toggleSwitch.checked) {
+        switchLabel.textContent = 'On';
+        chrome.tabs.sendMessage(
+          tabs[0].id,
+          { action: 'activate', winners: winners },
+          (response) => {
+            // Keep popup open to show the switch state
+          }
+        );
+      } else {
+        switchLabel.textContent = 'Off';
+        chrome.tabs.sendMessage(
+          tabs[0].id,
+          { action: 'inactivate' },
+          (response) => {
+            // Keep popup open to show the switch state
+          }
+        );
+      }
     });
   });
 });
